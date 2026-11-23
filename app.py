@@ -15,7 +15,10 @@ from flask import Flask, jsonify, request, send_from_directory
 
 
 ROOT = Path(__file__).resolve().parent
-DATABASE = ROOT / "fridge.db"
+DATABASE = Path(
+    os.environ.get("DATABASE_PATH")
+    or (Path(os.environ.get("RAILWAY_VOLUME_MOUNT_PATH", str(ROOT))) / "fridge.db")
+)
 app = Flask(__name__, static_folder="static", static_url_path="") 
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 

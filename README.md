@@ -13,6 +13,12 @@ python -m venv .venv
 
 브라우저에서 <http://127.0.0.1:5000>을 여세요. 서버를 종료하려면 PowerShell에서 `Ctrl+C`를 누릅니다.
 
+## Railway 배포
+
+GitHub 저장소를 Railway 프로젝트에 연결하고, 서비스의 Settings에서 `/data` 경로에 Volume을 연결하세요. 앱은 `RAILWAY_VOLUME_MOUNT_PATH`에 SQLite 데이터베이스를 생성해 재배포 후에도 데이터를 보존합니다. Railway 서비스의 Start Command는 `Procfile`에서 설정됩니다.
+
+사진 식재료 인식 기능을 사용하려면 Railway 서비스의 Variables에 `OPENAI_API_KEY`를 추가하세요. 키가 없어도 나머지 기능은 사용할 수 있습니다.
+
 ## 사진 식재료 인식 설정
 
 사진에서 재료를 찾으려면 OpenAI API 키가 필요합니다. API 키는 ChatGPT 구독과 별도이며 사용량에 따라 API 요금이 발생할 수 있습니다. API 키를 앱 코드나 Git 저장소에 올리지 마세요.

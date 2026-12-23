@@ -92,13 +92,25 @@ def list_ingredients():
     return jsonify([dict(row) for row in rows])
 
 
+# OPENAI_API_KEY가 없는 환경(공개 배포 사이트 등)에서 사진 인식 대신 보여 줄 예시 결과.
+# 레시피 추천까지 이어지도록 레시피 목록에 있는 재료로 고른다.
+DEMO_INGREDIENTS = ["토마토", "달걀", "대파", "감자", "우유", "버섯"]
+
+
+def openai_api_key() -> str:
+    # 배포 설정 화면에 값을 붙여 넣을 때 따옴표나 공백이 함께 들어가는 경우가 있어 걷어 낸다.
+    return os.environ.get("OPENAI_API_KEY", "").strip().strip("'\"").strip()
+
+
+@app.get("/api/config")
+def config():
+    return jsonify(recognition="ai" if openai_api_key() else "demo")
+
+
 @app.post("/api/recognize-ingredients")
 def recognize_ingredients():
-    # 배포 설정 화면에 값을 붙여 넣을 때 따옴표나 공백이 함께 들어가는 경우가 있어 걷어 낸다.
-    api_key = os.environ.get("OPENAI_API_KEY", "").strip().strip("'\"").strip()
-    if not api_key:
-        return jsonify(error="AI 인식 기능을 사용하려면 OPENAI_API_KEY를 먼저 설정해야 해요."), 503
-    if not api_key.startswith("sk-"):
+    api_key = openai_api_key()
+    if api_key and not api_key.startswith("sk-"):
         app.logger.warning("OPENAI_API_KEY does not start with 'sk-' (length %d)", len(api_key))
         return jsonify(error="OPENAI_API_KEY 값의 형식이 맞지 않아요. 'sk-'로 시작하는 키만 넣어 주세요."), 503
 
@@ -114,6 +126,10 @@ def recognize_ingredients():
         return jsonify(error="선택한 사진이 비어 있어요."), 400
     if len(image_bytes) > app.config["MAX_CONTENT_LENGTH"]:
         return jsonify(error="사진은 8MB 이하로 선택해 주세요."), 413
+
+    if not api_key:
+        # 예시 모드: 사진은 형식만 확인하고 어디에도 보내거나 저장하지 않는다.
+        return jsonify(ingredients=DEMO_INGREDIENTS, demo=True)
 
     image_data = base64.b64encode(image_bytes).decode("ascii")
     payload = {

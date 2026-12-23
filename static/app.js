@@ -180,6 +180,7 @@ function resetPhotoDialog() {
   $('#recognition-status').hidden = true;
   $('#recognition-status').textContent = '';
   $('#recognition-results').hidden = true;
+  $('#demo-notice').hidden = true;
   $('#recognized-list').replaceChildren();
   $('#recognized-purchased').value = '';
   $('#recognized-expires').value = '';
@@ -286,6 +287,7 @@ $('#recognize-photo').addEventListener('click', async () => {
     expires.value = localDate(suggestedExpiry);
     $('#recognized-list').innerHTML = result.ingredients.map((name, index) => `<label class="recognized-item"><input type="checkbox" checked /><input class="recognized-name" value="${escapeHtml(name)}" maxlength="40" aria-label="재료 이름 ${index + 1}" /></label>`).join('');
     status.hidden = true;
+    $('#demo-notice').hidden = !result.demo;
     $('#recognition-results').hidden = false;
     updateRecognizedCount();
   } catch (error) {
@@ -384,5 +386,19 @@ document.addEventListener('keydown', (event) => {
     $('#photo-modal').hidden = true;
   }
 });
+async function loadConfig() {
+  try {
+    const response = await fetch('/api/config');
+    if (!response.ok) return;
+    const { recognition } = await response.json();
+    if (recognition === 'demo') {
+      $('#photo-copy').textContent = '데모 사이트에서는 사진을 AI로 보내지 않아요. 사진을 고르면 예시 인식 결과를 보여 드려요.';
+    }
+  } catch {
+    // 설정을 못 불러와도 나머지 기능은 그대로 쓴다.
+  }
+}
+
 updateDateLabels();
+loadConfig();
 loadIngredients();

@@ -17,7 +17,7 @@ python -m venv .venv
 
 GitHub 저장소를 Railway 프로젝트에 연결하고, 서비스의 Settings에서 `/data` 경로에 Volume을 연결하세요. 앱은 `RAILWAY_VOLUME_MOUNT_PATH`에 SQLite 데이터베이스를 생성해 재배포 후에도 데이터를 보존합니다. Railway 서비스의 Start Command는 `Procfile`에서 설정됩니다.
 
-사진 식재료 인식 기능을 사용하려면 Railway 서비스의 Variables에 `OPENAI_API_KEY`를 추가하세요. 키가 없어도 나머지 기능은 사용할 수 있습니다.
+사진 식재료 인식 기능을 실제 AI로 사용하려면 Railway 서비스의 Variables에 `OPENAI_API_KEY`를 추가하세요. 모델은 `OPENAI_VISION_MODEL`로 바꿀 수 있습니다. 키가 없으면 사진 인식은 예시 모드로 동작하고, 나머지 기능은 그대로 사용할 수 있습니다.
 
 ## 사진 식재료 인식 설정
 
@@ -30,7 +30,7 @@ $env:OPENAI_API_KEY = "여기에_본인_API_키"
 .\.venv\Scripts\flask.exe --app app run --debug
 ```
 
-키를 설정하지 않아도 웹 앱은 실행되지만, 사진 인식 버튼은 사용할 수 없습니다. 업로드한 사진은 인식 요청 시 OpenAI로 전송되며, 앱의 SQLite 데이터베이스에는 저장하지 않습니다.
+키를 설정하지 않으면 사진 인식은 예시 모드로 동작합니다. 사진은 형식만 확인하고 어디에도 보내지 않으며, 정해 둔 예시 재료 목록을 "예시 결과" 표시와 함께 보여 줍니다. 공개 데모 사이트는 비용 문제로 이 모드로 운영합니다. 업로드한 사진은 인식 요청 시 OpenAI로 전송되며, 앱의 SQLite 데이터베이스에는 저장하지 않습니다.
 
 ## 프로젝트 구성
 

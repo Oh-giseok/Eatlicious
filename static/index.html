@@ -82,13 +82,14 @@
     <div class="photo-backdrop" id="photo-modal" hidden>
       <section class="photo-card" role="dialog" aria-modal="true" aria-labelledby="photo-title">
         <button class="modal-close" id="photo-close" aria-label="닫기">×</button>
-        <p class="eyebrow">FRIDGE PHOTO</p><h2 id="photo-title">냉장고를 한 장 찍어봐요</h2><p class="modal-copy">선택한 사진은 AI 식재료 인식을 위해 OpenAI로 전송돼요. 인식 결과는 틀릴 수 있으니 확인 후 등록해 주세요.</p>
+        <p class="eyebrow">FRIDGE PHOTO</p><h2 id="photo-title">냉장고를 한 장 찍어봐요</h2><p class="modal-copy" id="photo-copy">선택한 사진은 AI 식재료 인식을 위해 OpenAI로 전송돼요. 인식 결과는 틀릴 수 있으니 확인 후 등록해 주세요.</p>
         <img id="photo-preview" alt="선택한 냉장고 사진 미리보기" hidden />
         <button class="secondary-button choose-photo" id="choose-photo">카메라 열기 또는 사진 선택 <span>↗</span></button>
         <button class="primary-button" id="recognize-photo">사진에서 재료 찾기 <span>✦</span></button>
         <p class="recognition-status" id="recognition-status" role="status" aria-live="polite" hidden></p>
         <div class="recognition-results" id="recognition-results" hidden>
           <b>인식한 재료를 확인해 주세요</b>
+          <p class="recognition-status" id="demo-notice" hidden>예시 결과예요. 이 데모 사이트는 사진을 AI로 보내지 않고 정해 둔 재료 목록을 보여 줘요.</p>
           <div class="recognized-list" id="recognized-list"></div>
           <div class="recognition-dates"><label>구매일<input id="recognized-purchased" type="date" /></label><label>소비 권장일<input id="recognized-expires" type="date" /></label></div>
           <button class="primary-button" id="add-recognized" disabled>선택한 재료 등록 <span>→</span></button>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 로고 "Eatlicious." 를 줄인 모양: 종이색 바탕, 세리프 E, 빨간 점 -->
+  <rect width="64" height="64" rx="14" fill="#f5f0e7"/>
+  <g fill="#25231f">
+    <rect x="17" y="13" width="9" height="38"/>
+    <rect x="12" y="13" width="31" height="5"/>
+    <rect x="12" y="46" width="31" height="5"/>
+    <rect x="17" y="29.5" width="19" height="5"/>
+    <rect x="39" y="13" width="5" height="12"/>
+    <rect x="39" y="39" width="5" height="12"/>
+    <rect x="33" y="26" width="4" height="12"/>
+  </g>
+  <circle cx="52" cy="46.5" r="5.5" fill="#c44731"/>
+</svg>

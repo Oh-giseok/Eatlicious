@@ -94,9 +94,13 @@ def list_ingredients():
 
 @app.post("/api/recognize-ingredients")
 def recognize_ingredients():
-    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    # 배포 설정 화면에 값을 붙여 넣을 때 따옴표나 공백이 함께 들어가는 경우가 있어 걷어 낸다.
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip().strip("'\"").strip()
     if not api_key:
         return jsonify(error="AI 인식 기능을 사용하려면 OPENAI_API_KEY를 먼저 설정해야 해요."), 503
+    if not api_key.startswith("sk-"):
+        app.logger.warning("OPENAI_API_KEY does not start with 'sk-' (length %d)", len(api_key))
+        return jsonify(error="OPENAI_API_KEY 값의 형식이 맞지 않아요. 'sk-'로 시작하는 키만 넣어 주세요."), 503
 
     image = request.files.get("image")
     if not image or not image.filename:
@@ -169,8 +173,17 @@ def recognize_ingredients():
             api_error = {}
         error_code = str(api_error.get("code", ""))
         error_type = str(api_error.get("type", ""))
-        if error.code in {401, 403}:
-            return jsonify(error="API 키를 확인해 주세요. OpenAI API 키가 유효하지 않아요."), 502
+        # 원인을 배포 로그에서 확인할 수 있게 남긴다. OpenAI 오류 메시지는 키를 가린 채로 온다.
+        app.logger.warning(
+            "OpenAI API error %s type=%s code=%s message=%s",
+            error.code, error_type, error_code, str(api_error.get("message", ""))[:300],
+        )
+        if error.code == 401:
+            return jsonify(error="OpenAI가 API 키를 받아 주지 않았어요. 키가 삭제되지 않았는지, 값이 정확한지 확인해 주세요."), 502
+        if error.code == 403:
+            return jsonify(error="이 API 키로는 사진 인식 모델을 쓸 권한이 없어요. OpenAI 프로젝트의 모델 권한과 조직 인증을 확인해 주세요."), 502
+        if error.code == 404:
+            return jsonify(error="사진 인식 모델을 찾지 못했어요. OPENAI_VISION_MODEL 값을 확인해 주세요."), 502
         if error.code == 429:
             if error_code in {"rate_limit_exceeded", "requests", "tokens"}:
                 return jsonify(error="요청이 잠시 몰려 사진 인식 한도에 걸렸어요. 잠시 기다렸다가 다시 시도해 주세요."), 429
